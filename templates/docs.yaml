@@ -1,0 +1,4 @@
+name: ドキュメント作成
+goal: "#{target} のドキュメントを作成してください"
+test: ""
+max_iters: 2

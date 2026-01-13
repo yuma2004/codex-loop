@@ -1,0 +1,4 @@
+name: リファクタリング
+goal: "#{target} をリファクタリングしてください"
+test: "python -m pytest -q"
+max_iters: 3

@@ -1,0 +1,4 @@
+name: 新機能追加
+goal: "#{feature_name} 機能を追加してください"
+test: "python -m pytest -q"
+max_iters: 5
