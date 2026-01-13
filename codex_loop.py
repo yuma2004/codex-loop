@@ -541,20 +541,20 @@ def build_codex_command(
     model: str | None = None,
 ) -> list[str]:
     """Codex CLIコマンドを構築"""
-    cmd = ["codex"]
+    cmd = ["codex", "exec"]
     
-    # グローバルフラグ
-    cmd.extend(["--approval-mode", approval_mode])
+    # 作業ディレクトリ
+    cmd.extend(["--cd", str(repo_root)])
+    
+    # カラー出力無効
+    cmd.extend(["--color", "never"])
+    
+    # サンドボックスモード
+    cmd.extend(["--sandbox", sandbox_mode])
     
     # モデル指定
     if model:
         cmd.extend(["--model", model])
-    
-    # execサブコマンド
-    cmd.append("exec")
-    cmd.extend(["--cd", str(repo_root)])
-    cmd.extend(["--color", "never"])
-    cmd.extend(["--sandbox", sandbox_mode])
     
     # 出力オプション
     if output_last_message:
