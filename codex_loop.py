@@ -441,15 +441,35 @@ def run_command(
     if cmd and cmd[0] == "codex":
         cmd = [get_codex_path()] + cmd[1:]
     
-    return subprocess.run(
-        cmd,
-        cwd=cwd,
-        input=input_text,
-        capture_output=capture,
-        text=True,
-        check=check,
-        shell=(sys.platform == "win32"),  # Windowsではshell=Trueが必要
-    )
+    # Windows環境では shell=True が必要だが、その場合は capture_output が使えない
+    if sys.platform == "win32":
+        # コマンドを文字列に変換
+        if isinstance(cmd, list):
+            cmd_str = subprocess.list2cmdline(cmd)
+        else:
+            cmd_str = cmd
+        
+        return subprocess.run(
+            cmd_str,
+            cwd=cwd,
+            input=input_text,
+            stdout=subprocess.PIPE if capture else None,
+            stderr=subprocess.PIPE if capture else None,
+            text=True,
+            check=check,
+            shell=True,
+            encoding="utf-8",
+            errors="replace",  # デコードエラーを置換文字で処理
+        )
+    else:
+        return subprocess.run(
+            cmd,
+            cwd=cwd,
+            input=input_text,
+            capture_output=capture,
+            text=True,
+            check=check,
+        )
 
 
 def get_git_root() -> Path | None:
