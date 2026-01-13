@@ -1,39 +1,54 @@
 #!/usr/bin/env python3
-"""Setup script for codex-loop"""
+"""Setup script for codex-loop (reads pyproject.toml when available)."""
 
-from setuptools import setup
 from pathlib import Path
 
-# Read the README
-readme_file = Path(__file__).parent / "docs" / "codex_loop.md"
+from setuptools import setup
+
+import codex_loop
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11
+    try:
+        import tomli as tomllib  # type: ignore
+    except ModuleNotFoundError:
+        tomllib = None
+
+project: dict = {}
+if tomllib:
+    pyproject_path = Path(__file__).parent / "pyproject.toml"
+    if pyproject_path.exists():
+        project = tomllib.loads(pyproject_path.read_text(encoding="utf-8")).get("project", {})
+
+name = project.get("name", "codex-loop")
+version = project.get("version", codex_loop.__version__)
+description = project.get("description", "Codex CLI loop automation")
+readme = project.get("readme", "docs/codex_loop.md")
+python_requires = project.get("requires-python", ">=3.10")
+classifiers = project.get("classifiers", [])
+optional_deps = project.get("optional-dependencies", {})
+scripts = project.get("scripts", {})
+entry_points = {
+    "console_scripts": [f"{name}={target}" for name, target in scripts.items()]
+}
+
+readme_file = Path(__file__).parent / readme
 long_description = readme_file.read_text(encoding="utf-8") if readme_file.exists() else ""
 
 setup(
-    name="codex-loop",
-    version="1.0.0",
-    description="Codex CLIを使った擬似サブエージェントループ",
+    name=name,
+    version=version,
+    description=description,
     long_description=long_description,
     long_description_content_type="text/markdown",
     author="Codex Loop Contributors",
     license="MIT",
-    python_requires=">=3.10",
+    python_requires=python_requires,
     py_modules=["codex_loop"],
-    entry_points={
-        "console_scripts": [
-            "codex-loop=codex_loop:main",
-        ],
-    },
+    entry_points=entry_points,
     install_requires=[],
-    extras_require={
-        "yaml": ["PyYAML>=6.0"],
-    },
-    classifiers=[
-        "Development Status :: 4 - Beta",
-        "Intended Audience :: Developers",
-        "License :: OSI Approved :: MIT License",
-        "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.10",
-        "Programming Language :: Python :: 3.11",
-        "Programming Language :: Python :: 3.12",
-    ],
+    extras_require=optional_deps,
+    include_package_data=True,
+    classifiers=classifiers,
 )

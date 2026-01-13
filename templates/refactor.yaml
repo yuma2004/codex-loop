@@ -1,4 +1,4 @@
-name: リファクタリング
-goal: "#{target} をリファクタリングしてください"
+name: Refactor
+goal: "Refactor #{target}"
 test: "python -m pytest -q"
 max_iters: 3

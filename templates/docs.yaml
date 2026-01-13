@@ -1,4 +1,4 @@
-name: ドキュメント作成
-goal: "#{target} のドキュメントを作成してください"
+name: Docs
+goal: "Update documentation for #{target}"
 test: ""
 max_iters: 2

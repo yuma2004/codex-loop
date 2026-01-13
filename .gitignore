@@ -1,5 +1,7 @@
 # Codex Loop 作業ディレクトリ
 .codex_loop/
+tmpclaude-*
+.claude/settings.local.json
 
 # Python
 __pycache__/

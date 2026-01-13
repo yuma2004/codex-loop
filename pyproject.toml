@@ -27,10 +27,11 @@ classifiers = [
 codex-loop = "codex_loop:main"
 
 [project.optional-dependencies]
-yaml = ["PyYAML>=6.0"]
+templates = ["PyYAML>=6.0"]
 
 [tool.setuptools]
 py-modules = ["codex_loop"]
+include-package-data = true
 
 [tool.setuptools.package-data]
 "*" = ["*.md", "*.yaml"]

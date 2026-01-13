@@ -1,4 +1,4 @@
-name: バグ修正
-goal: "Issue #{issue} のバグを修正してください"
+name: Bugfix
+goal: "Fix issue #{issue}"
 test: "python -m pytest -q"
 max_iters: 5

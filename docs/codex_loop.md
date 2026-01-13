@@ -66,6 +66,23 @@ codex-loop --goal "バグを修正" --max-iters 5
 
 ## CLI引数
 
+### Windowsについて
+
+- Windowsネイティブ動作は実験的です。可能ならWSL上での実行を推奨します。
+- PowerShell構文でテストを実行したい場合は `--shell powershell` を使ってください。
+- Windowsのサンドボックスは実験的です。運用時は権限や書き込み可能ディレクトリに注意してください。
+
+### 出力場所
+
+- 既定では `.codex_loop/` にログ・スキーマ・成果物を出力します。
+- `--workdir` で出力先を変更できます。
+- `--json` を使うと stdout がJSONLになるため、成果物は `--output-last-message` で保存されるファイルを参照します。
+- `--save-prompts` を指定すると `.codex_loop/prompts/` にプロンプトが保存されます。
+
+### デバッグヒント
+
+- `CODEX_PATH` を設定すると Codex 実行バイナリを差し替えできます（例: テスト用のfake codex）。
+
 ### 必須引数
 
 | 引数 | 説明 |
@@ -77,6 +94,8 @@ codex-loop --goal "バグを修正" --max-iters 5
 | 引数 | デフォルト | 説明 |
 |------|------------|------|
 | `--max-iters` | 3 | ループ回数上限 |
+| `--max-test-failures` | 2 | stop early after N consecutive test failures (0 disables) |
+| `--max-repeat-review` | 2 | stop early after N repeated review results (0 disables) |
 | `--model` | なし | Codexに渡すモデル上書き |
 | `--approval-mode` | never | 承認モード (untrusted/on-failure/on-request/never) |
 | `--planner-sandbox` | read-only | Plannerのサンドボックスモード |
@@ -87,10 +106,17 @@ codex-loop --goal "バグを修正" --max-iters 5
 | `--no-branch` | - | ブランチを切らず現在ブランチで実行（非推奨） |
 | `--no-commit` | - | 成功してもコミットしない |
 | `--dry-run` | - | 実際に実行せずに何をするか表示 |
+| `--self-check` | - | codex/git の存在とバージョンを確認 |
 | `--resume` | - | 中断した実行を再開 |
 | `--from-iter N` | - | 特定のイテレーションから再開 |
 | `--interactive` | - | 各ステップで確認 |
 | `--no-color` | - | カラー出力を無効化 |
+| `--always-color` | - | 常にカラー出力を有効化 |
+| `--encoding` | - | サブプロセス出力のデコードに使うエンコーディング |
+| `--shell` | auto | Windowsのテストコマンド実行シェル（auto/cmd/powershell） |
+| `--workdir` | - | `.codex_loop` の出力先を変更 |
+| `--clean` | - | `.codex_loop` を削除して終了 |
+| `--version` | - | バージョンを表示して終了 |
 | `--template NAME` | - | テンプレートから実行 |
 | `--var KEY=VALUE` | - | テンプレート変数（複数指定可） |
 | `--save-template NAME` | - | 現在の設定をテンプレート保存 |
@@ -99,6 +125,12 @@ codex-loop --goal "バグを修正" --max-iters 5
 | `--replay ID` | - | 過去の実行を再実行 |
 | `--no-docs` | - | Documenter/Explainerをスキップ |
 | `--docs-only` | - | 既存の変更に対してDocumenter/Explainerのみ実行 |
+| `--enable-search` | - | Codex のWeb検索を許可 |
+| `--no-search` | - | Codex のWeb検索を禁止 |
+| `--json` | - | Codex のJSONLイベント出力を有効化 |
+| `--max-diff-lines` | 400 | max diff lines to include in prompts |
+| `--save-prompts` | - | 各ステップのプロンプトを保存 |
+| `--return-to-original-branch` | - | 失敗時に元ブランチへ戻す |
 
 ### サンドボックスモード
 
@@ -224,6 +256,8 @@ codex-loop \
 
 ### テンプレート使用
 
+テンプレート変数は `#{key}` を推奨（互換として `{{key}}` と `#key` も利用可能）。
+
 ```bash
 # テンプレート一覧
 codex-loop --list-templates
@@ -246,6 +280,8 @@ codex-loop --resume --from-iter 2
 ```
 
 ### ドライランモード
+
+`--dry-run` は外部コマンド（Codex/Git/テストなど）を実行しません。
 
 ```bash
 # 実際に実行せずに何をするか確認
@@ -287,6 +323,8 @@ codex-loop \
 ### ドキュメント生成のみ
 
 ```bash
+# `--docs-only` は現在の作業ツリーの差分を使って資料だけ生成します（dirtyでも実行可能）。
+# `--no-docs` は成功時のドキュメント生成をスキップします。
 # 既存の変更に対してDocumenter/Explainerのみ実行
 codex-loop --docs-only --goal "既存の変更のドキュメント化"
 ```
@@ -360,7 +398,7 @@ codex-loop --goal "..." --test "your-test-command"
 - `git push` は行いません（ローカルで完結）
 - 外部サービスへの接続は Codex CLI のログイン機能のみ
 - Windows でも動作しますが、macOS/Linux を推奨
-- YAMLテンプレート機能を使用する場合は `pip install PyYAML` を推奨（オプション）
+- YAMLテンプレート機能を使用する場合は `pip install codex-loop[templates]` を推奨（オプション）
 
 ## ライセンス
 
